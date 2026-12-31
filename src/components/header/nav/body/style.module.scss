@@ -1,0 +1,10 @@
+.body {
+  display:flex; flex-wrap:wrap; margin: 24px 0 52px;
+  a {color:hsl(var(--foreground));text-decoration:none;text-transform:uppercase}
+  p {margin:0;display:flex;overflow:hidden;font-size:clamp(16px, min(5.5vw,4vh),32px);padding:0.18em 0.6em 0 0;font-weight:800}
+}
+@media (min-width:1000px) {
+  .body {margin-top: 5vh;max-width:62vw;
+    p { font-size: min(3.5vw,5.4vh);padding-right:2vw }
+  }
+}
