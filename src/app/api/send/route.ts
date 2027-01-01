@@ -26,14 +26,21 @@ const Email = z.object({
   email: z.string().trim().max(254).email({ message: "Email is invalid!" }),
   message: z.string().trim().max(4000).min(10, "Message is too short!"),
 });
+
+function mailSettings() {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const from = process.env.RESEND_FROM?.trim();
+  if (!apiKey || !from) return null;
+  // The shared Resend sender can only be used for tests.
+  if (process.env.NODE_ENV === "production" && /@resend\.dev>?$/i.test(from)) {
+    return null;
+  }
+  return { apiKey, from };
+}
+
 export async function GET() {
   return Response.json(
-    {
-      delivery:
-        process.env.RESEND_API_KEY && process.env.RESEND_FROM
-          ? "server"
-          : "unavailable",
-    },
+    { delivery: mailSettings() ? "server" : "unavailable" },
     { headers: { "Cache-Control": "no-store" } },
   );
 }
@@ -58,12 +65,13 @@ export async function POST(req: Request) {
     if (!zodSuccess)
       return Response.json({ error: zodError?.message }, { status: 400 });
 
-    if (!process.env.RESEND_API_KEY || !process.env.RESEND_FROM) {
+    const settings = mailSettings();
+    if (!settings) {
       return Response.json({ error: "Email delivery is unavailable" }, { status: 503 });
     }
-    const resend = new Resend(process.env.RESEND_API_KEY);
-    const { error: resendError } = await resend.emails.send({
-      from: process.env.RESEND_FROM,
+    const resend = new Resend(settings.apiKey);
+    const { data, error: resendError } = await resend.emails.send({
+      from: settings.from,
       replyTo: zodData.email,
       to: [config.email],
       subject: "Portfolio enquiry for Harsh Awasthi",
@@ -74,7 +82,7 @@ export async function POST(req: Request) {
       }) as React.ReactElement,
     });
 
-    if (resendError) {
+    if (resendError || !data?.id) {
       return Response.json({ error: "Failed to send email" }, { status: 500 });
     }
 

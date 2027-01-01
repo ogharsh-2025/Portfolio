@@ -25,9 +25,9 @@ Visit [the local site](http://127.0.0.1:3000). To use another port on macOS, run
 
 ## Contact
 
-Visitors can email Harsh directly or copy his address. When both Resend settings are present, the contact form replaces the copy button. The browser and server validate submissions. Failed sends leave the message in the form so visitors can retry.
+The contact section shows an email link and a message form. When Resend is unavailable, the fields and Send Message button are disabled and the email link remains active. The browser and server validate submissions. Failed sends leave the message in the form so visitors can retry.
 
-To enable server delivery, set `RESEND_API_KEY` and `RESEND_FROM` in a local `.env.local` file or the hosting service's private environment settings. Use a sender allowed by the Resend account. The recipient comes from `config.email`. The visitor's address is the reply-to. Restart after changing settings. Keep secrets out of version control.
+To enable server delivery, set `RESEND_API_KEY` and `RESEND_FROM` in a local `.env.local` file or the hosting service's private environment settings. For production, use a sender on a verified Resend domain. Use the shared resend.dev sender only for local tests. The recipient comes from `config.email`. The visitor's address is the reply-to. Restart after changing settings. Keep secrets out of version control.
 
 ## Hosting without a purchased domain
 

@@ -1,5 +1,5 @@
 "use client";
-import { Check, ChevronRight, Copy, Loader2 } from "lucide-react";
+import { ChevronRight, Loader2 } from "lucide-react";
 import React from "react";
 import { Label } from "./ui/label";
 import { Input } from "./ui/ace-input";
@@ -36,18 +36,20 @@ const ContactForm = () => {
   const { toast } = useToast();
   const [sendFailed, setSendFailed] = React.useState(false);
 
-  const [direct, setDirect] = React.useState(false);
+  const [direct, setDirect] = React.useState<boolean | null>(null);
   React.useEffect(() => {
     const ctrl = new AbortController();
     fetch("/api/send", { signal: ctrl.signal, cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => setDirect(data?.delivery === "server"))
-      .catch(() => {});
+      .catch(() => {
+        if (!ctrl.signal.aborted) setDirect(false);
+      });
     return () => ctrl.abort();
   }, []);
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (loading) return;
+    if (!direct || loading) return;
     setSendFailed(false);
     setErrors({});
 
@@ -89,19 +91,20 @@ const ContactForm = () => {
     }
   };
 
-  if (!direct) return <CopyEmail />;
-
   return (
     <form
       className="min-w-0 mx-auto sm:mt-4"
       onSubmit={handleSubmit}
-      aria-busy={loading}
+      aria-busy={loading || direct === null}
+      aria-describedby="contact-status"
     >
       <div className="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-2 mb-4">
         <LabelInputContainer>
           <Label htmlFor="fullname">Full name</Label>
           <Input
             id="fullname"
+            disabled={!direct || loading}
+            autoComplete="name" maxLength={100}
             placeholder="Your Name"
             type="text"
             value={fullName}
@@ -118,6 +121,8 @@ const ContactForm = () => {
           <Label htmlFor="email">Email Address</Label>
           <Input
             id="email"
+            disabled={!direct || loading}
+            autoComplete="email" maxLength={254}
             placeholder="you@example.com"
             type="email"
             value={email}
@@ -136,6 +141,8 @@ const ContactForm = () => {
         <Textarea
           placeholder="Tell me about your project or opportunity."
           id="content"
+          disabled={!direct || loading}
+          maxLength={4000}
           value={message}
           onChange={(e) => {
             setMessage(e.target.value);
@@ -145,8 +152,12 @@ const ContactForm = () => {
         {errors.message && (
           <p className="text-sm text-red-500">{errors.message}</p>
         )}
-        <p className="text-sm text-muted-foreground">
-          I’ll reply to the email address above.
+        <p id="contact-status" role="status" className="text-sm text-muted-foreground">
+          {direct === null
+            ? "Checking availability…"
+            : direct
+              ? "I’ll reply to the email address you enter."
+              : "The form is currently unavailable. Please email me directly using the link above."}
         </p>
       </div>
       {sendFailed && (
@@ -155,7 +166,7 @@ const ContactForm = () => {
         </p>
       )}
       <Button
-        disabled={loading}
+        disabled={!direct || loading}
         className="bg-gradient-to-br relative group/btn from-black dark:from-zinc-900 dark:to-zinc-900 to-neutral-600 block dark:bg-zinc-800 w-full text-white rounded-md h-10 font-medium shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:shadow-[0px_1px_0px_0px_var(--zinc-800)_inset,0px_-1px_0px_0px_var(--zinc-800)_inset]"
         type="submit"
       >
@@ -177,41 +188,6 @@ const ContactForm = () => {
 };
 
 export default ContactForm;
-
-function CopyEmail() {
-  const [status, setStatus] = React.useState<"idle" | "copied" | "failed">("idle");
-
-  React.useEffect(() => {
-    if (status !== "copied") return;
-    const timer = window.setTimeout(() => setStatus("idle"), 2500);
-    return () => window.clearTimeout(timer);
-  }, [status]);
-
-  async function copyAddress() {
-    try {
-      await navigator.clipboard.writeText(config.email);
-      setStatus("copied");
-    } catch {
-      setStatus("failed");
-    }
-  }
-
-  return (
-    <>
-      <Button type="button" className="w-full gap-2" onClick={copyAddress}>
-        {status === "copied" ? <Check size={16} /> : <Copy size={16} />}
-        <span aria-live="polite">
-          {status === "copied" ? "Email copied" : "Copy email address"}
-        </span>
-      </Button>
-      {status === "failed" && (
-        <p role="status" className="mt-2 text-sm">
-          Select the address above to copy it manually.
-        </p>
-      )}
-    </>
-  );
-}
 
 const LabelInputContainer = ({
   children,

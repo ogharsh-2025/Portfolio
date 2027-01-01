@@ -12,8 +12,8 @@ export const EmailTemplate: React.FC<Readonly<EmailTemplateProps>> = ({
   message,
 }) => (
   <div>
-    <h1>from: {fullName}!</h1>
-    <div className="text-red-500">{email} sent you a message</div>
-    <blockquote>{message}</blockquote>
+    <h1>Portfolio message from {fullName}</h1>
+    <p>{email}</p>
+    <p style={{ whiteSpace: "pre-wrap" }}>{message}</p>
   </div>
 );
