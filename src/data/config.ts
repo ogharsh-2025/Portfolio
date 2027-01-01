@@ -6,7 +6,9 @@ export const config = {
   site: (
     process.env.NEXT_PUBLIC_SITE_URL ||
     process.env.RENDER_EXTERNAL_URL ||
-    ""
+    (process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL
+      ? "https://" + process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL
+      : "")
   ).replace(/\/$/, ""),
   description: {
     long: "Harsh Awasthi is an AI/ML engineer and final-year computer science student in Lucknow, India. Explore his work in crop health, language technology, career guidance and finance.",

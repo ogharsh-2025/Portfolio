@@ -31,7 +31,9 @@ To enable server delivery, set `RESEND_API_KEY` and `RESEND_FROM` in a local `.e
 
 ## Hosting without a purchased domain
 
-The included `render.yaml` describes a single free Node web service on Render. No deployment has been made. When ready to publish, use the project root as the service root and the included Blueprint or its equivalent build and start commands. Render assigns an onrender.com subdomain. The app uses `RENDER_EXTERNAL_URL` when supplied, or `NEXT_PUBLIC_SITE_URL` for another public origin. Rebuild with the correct public origin to enable indexing, canonical URLs and the sitemap.
+On Vercel, import the repository as Next.js with Fluid compute. The browser connects to `api/realtime.mjs` over WebSocket. Sessions, chat, scores and rooms are scoped to a single function instance and may reset on reconnect. A shared store is required to coordinate multiple instances. For direct email delivery, add the two private Resend settings described above.
+
+For local-style hosting, the included `render.yaml` describes a single free Node web service on Render. When ready to publish, use the project root as the service root and the included Blueprint or its equivalent build and start commands. Render assigns an onrender.com subdomain. The app uses `RENDER_EXTERNAL_URL` when supplied, or `NEXT_PUBLIC_SITE_URL` for another public origin. Rebuild with the correct public origin to enable indexing, canonical URLs and the sitemap.
 
 [Render free service limits](https://render.com/docs/free) include idle spin-down and usage allowances. A cold start can delay the first visit. The application needs a [WebSocket-capable host](https://render.com/docs/websocket). All chat history, visitor sessions, game rooms, scores and keyboard totals live in one server process and reset on restart. Chat is shared among visitors. Do not enter private information. Chat avatars are generated locally. No third-party analytics is enabled.
 
@@ -52,4 +54,4 @@ Keep the MIT notice in LICENSE, the included font and asset notices, and the lic
 
 The production build completed and TypeScript passed. All 19 automated tests passed. ESLint reported 45 warnings and zero errors, primarily in the existing animation, React hook and image code. The browser run verified the 3D scene, the Python key caption, reduced-motion grid, theme switch, navigation, all five project dialogs, screenshot zoom, mobile drawer, validation and draft fallback, blog article, chat panel, résumé download and game launch. The public résumé omits the phone number. Its remaining content was verified against the supplied PDF. The page made no external HTTP requests in the final isolated browsing check. A source and generated-output scan found the prior author's name only in the required source license.
 
-The four demo URLs responded to HTTP requests. Their complete app workflows and authenticated social accounts were outside the local checks. No email was sent. The public hosting configuration has not been deployed or tested on a hosting account.
+The four demo URLs responded to HTTP requests. Their complete app workflows and authenticated social accounts were outside the local checks. No email was sent. These checks cover the local build.

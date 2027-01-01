@@ -204,10 +204,11 @@ const SocketContextProvider = ({ children }: { children: ReactNode }) => {
 
   // SETUP SOCKET.IO
   useEffect(() => {
-    
+    const useFunction = process.env.NEXT_PUBLIC_VERCEL_SOCKET === "1" && !process.env.NEXT_PUBLIC_WS_URL;
     const newSocket = io(process.env.NEXT_PUBLIC_WS_URL || window.location.origin, {
-      // Prefer WebSocket; fall back to polling if the network blocks it.
-      transports: ["websocket", "polling"],
+      path: useFunction ? "/api/realtime" : "/socket.io",
+      addTrailingSlash: !useFunction,
+      transports: useFunction ? ["websocket"] : ["websocket", "polling"],
       tryAllTransports: true,
       auth: {
         sessionId: localStorage.getItem(SESSION_ID_KEY),

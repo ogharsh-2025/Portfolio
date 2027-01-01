@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "installCommand": "npx --yes pnpm@11.20.0 install --frozen-lockfile",
+  "buildCommand": "node server/build-vercel.cjs && NEXT_PUBLIC_VERCEL_SOCKET=1 npx --yes pnpm@11.20.0 run build",
+  "functions": {
+    "api/realtime.mjs": {
+      "maxDuration": 60
+    }
+  }
+}
