@@ -1,5 +1,13 @@
+import { z } from "zod";
+
+// Only the public Web3Forms ID is safe to embed in the initial page.
+const formId = z.string().uuid().safeParse(process.env.WEB3FORMS_ACCESS_KEY?.trim());
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  env: {
+    NEXT_PUBLIC_WEB3FORMS_ID: formId.success ? formId.data : "",
+  },
   reactStrictMode: true,
   cacheComponents: true,
   async headers() {

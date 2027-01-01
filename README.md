@@ -25,7 +25,7 @@ Visit [the local site](http://127.0.0.1:3000). To use another port on macOS, run
 
 ## Contact
 
-For free delivery without a custom domain, create a [Web3Forms form](https://web3forms.com/) using the inbox that should receive messages. Verify the inbox and set `WEB3FORMS_ACCESS_KEY` to its public form Access Key in Vercel Production or locally in `.env.local`. Redeploy or restart after a change. Never use a private token in this setting.
+For free delivery without a custom domain, create a [Web3Forms form](https://web3forms.com/) using the inbox that should receive messages. Verify the inbox and set `WEB3FORMS_ACCESS_KEY` to its public form Access Key in Vercel Production or locally in `.env.local`. Rebuild and redeploy after changing the public form ID. The production build includes the validated public ID in the contact form so it can submit immediately, even before JavaScript finishes loading. Never use a private token in this setting.
 
 The browser sends the visitor’s name, email and message to [Web3Forms](https://docs.web3forms.com/getting-started/api-reference). The form ID selects the recipient independently of the visible email link in `config.email`. The email field sets Reply-To. A failed submission keeps the visitor’s text for retry. The form clears only after the provider confirms success.
 

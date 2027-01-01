@@ -31,19 +31,25 @@ type Delivery =
   | { delivery: "server" }
   | { delivery: "unavailable" };
 
+const web3FormsUrl = "https://api.web3forms.com/submit";
+const publicId = process.env.NEXT_PUBLIC_WEB3FORMS_ID;
+const initialDelivery: Delivery | null = publicId
+  ? { delivery: "web3forms", accessKey: publicId }
+  : null;
+
 const ContactForm = () => {
-  const [fullName, setFullName] = React.useState("");
-  const [email, setEmail] = React.useState("");
-  const [message, setMessage] = React.useState("");
   const [loading, setLoading] = React.useState(false);
   const [errors, setErrors] = React.useState<FieldErrors>({});
 
   const { toast } = useToast();
   const [sendFailed, setSendFailed] = React.useState(false);
 
-  const [settings, setSettings] = React.useState<Delivery | null>(null);
+  const [settings, setSettings] = React.useState<Delivery | null>(initialDelivery);
   const direct = settings && settings.delivery !== "unavailable";
+  const web = settings?.delivery === "web3forms";
   React.useEffect(() => {
+    // Only installations without a build-time form ID need runtime discovery.
+    if (initialDelivery) return;
     const ctrl = new AbortController();
     fetch("/api/send", { signal: ctrl.signal, cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
@@ -56,12 +62,17 @@ const ContactForm = () => {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!direct || loading) return;
-    const botcheck = new FormData(e.currentTarget).has("botcheck");
-    if (botcheck) return;
+    const form = e.currentTarget;
+    const fields = new FormData(form);
+    if (fields.has("botcheck")) return;
     setSendFailed(false);
     setErrors({});
 
-    const result = formSchema.safeParse({ fullName, email, message });
+    const result = formSchema.safeParse({
+      fullName: fields.get("name"),
+      email: fields.get("email"),
+      message: fields.get("message"),
+    });
     if (!result.success) {
       const fieldErrors: FieldErrors = {};
       result.error.issues.forEach((issue) => {
@@ -74,22 +85,18 @@ const ContactForm = () => {
 
     setLoading(true);
     try {
-      const web = settings.delivery === "web3forms";
-      const body = web
-        ? {
-            access_key: settings.accessKey,
-            subject: "Portfolio enquiry for Harsh Awasthi",
-            name: result.data.fullName,
-            email: result.data.email,
-            message: result.data.message,
-            botcheck,
-          }
-        : result.data;
-      const res = await fetch(web ? "https://api.web3forms.com/submit" : "/api/send", {
+      // Let the browser set the multipart boundary so Web3Forms needs only
+      // one POST, even on a first visit with no cached CORS preflight.
+      if (web) {
+        fields.set("name", result.data.fullName);
+        fields.set("email", result.data.email);
+        fields.set("message", result.data.message);
+      }
+      const res = await fetch(web ? web3FormsUrl : "/api/send", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(body),
-        signal: AbortSignal.timeout(15000),
+        headers: web ? { Accept: "application/json" } : { "Content-Type": "application/json" },
+        body: web ? fields : JSON.stringify(result.data),
+        signal: AbortSignal.timeout(30000),
       });
       const response = await res.json();
       if (!res.ok || (web ? response?.success : response?.sent) !== true) {
@@ -102,9 +109,7 @@ const ContactForm = () => {
         variant: "default",
         className: cn("top-0 mx-auto flex fixed md:top-4 md:right-4"),
       });
-      setFullName("");
-      setEmail("");
-      setMessage("");
+      form.reset();
     } catch {
       setSendFailed(true);
     } finally {
@@ -115,10 +120,18 @@ const ContactForm = () => {
   return (
     <form
       className="min-w-0 mx-auto sm:mt-4"
+      method="post"
+      action={web ? web3FormsUrl : "/api/send"}
       onSubmit={handleSubmit}
       aria-busy={loading || direct === null}
       aria-describedby="contact-status"
     >
+      {web && (
+        <>
+          <input type="hidden" name="access_key" value={settings.accessKey} />
+          <input type="hidden" name="subject" value="Portfolio enquiry for Harsh Awasthi" />
+        </>
+      )}
       <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} aria-hidden="true" autoComplete="off" />
       <div className="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-2 mb-4">
         <LabelInputContainer>
@@ -129,9 +142,10 @@ const ContactForm = () => {
             autoComplete="name" maxLength={100}
             placeholder="Your Name"
             type="text"
-            value={fullName}
-            onChange={(e) => {
-              setFullName(e.target.value);
+            name="name"
+            required
+            minLength={2}
+            onChange={() => {
               setErrors((p) => ({ ...p, fullName: undefined }));
             }}
           />
@@ -147,9 +161,9 @@ const ContactForm = () => {
             autoComplete="email" maxLength={254}
             placeholder="you@example.com"
             type="email"
-            value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
+            name="email"
+            required
+            onChange={() => {
               setErrors((p) => ({ ...p, email: undefined }));
             }}
           />
@@ -165,9 +179,10 @@ const ContactForm = () => {
           id="content"
           disabled={!direct || loading}
           maxLength={4000}
-          value={message}
-          onChange={(e) => {
-            setMessage(e.target.value);
+          name="message"
+          required
+          minLength={10}
+          onChange={() => {
             setErrors((p) => ({ ...p, message: undefined }));
           }}
         />
@@ -178,7 +193,7 @@ const ContactForm = () => {
           {direct === null
             ? "Checking availability…"
             : direct
-              ? settings.delivery === "web3forms"
+              ? web
                 ? "Web3Forms forwards your name, email and message to my inbox."
                 : "I’ll reply to the email address you enter."
               : "The form is currently unavailable. Please email me directly using the link above."}
