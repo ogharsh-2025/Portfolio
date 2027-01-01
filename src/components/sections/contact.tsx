@@ -27,13 +27,11 @@ const ContactSection = () => {
             <CardDescription>
               Email me at{" "}
               <a
-                target="_blank"
                 href={`mailto:${config.email}`}
-                className="break-all text-foreground underline cursor-can-hover rounded-lg"
+                className="select-all break-all text-foreground underline cursor-can-hover rounded-lg"
               >
                 {config.email}
-              </a>{" "}
-              or write a message below.
+              </a>
             </CardDescription>
           </CardHeader>
           <CardContent>

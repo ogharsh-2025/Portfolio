@@ -1,5 +1,5 @@
 "use client";
-import { ChevronRight, Loader2 } from "lucide-react";
+import { Check, ChevronRight, Copy, Loader2 } from "lucide-react";
 import React from "react";
 import { Label } from "./ui/label";
 import { Input } from "./ui/ace-input";
@@ -34,19 +34,21 @@ const ContactForm = () => {
   const [errors, setErrors] = React.useState<FieldErrors>({});
 
   const { toast } = useToast();
-  const [draft, setDraft] = React.useState(false);
+  const [sendFailed, setSendFailed] = React.useState(false);
 
   const [direct, setDirect] = React.useState(false);
   React.useEffect(() => {
     const ctrl = new AbortController();
     fetch("/api/send", { signal: ctrl.signal, cache: "no-store" })
-      .then((r) => r.json())
-      .then((data) => setDirect(data.delivery === "server"))
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => setDirect(data?.delivery === "server"))
       .catch(() => {});
     return () => ctrl.abort();
   }, []);
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (loading) return;
+    setSendFailed(false);
     setErrors({});
 
     const result = formSchema.safeParse({ fullName, email, message });
@@ -60,26 +62,16 @@ const ContactForm = () => {
       return;
     }
 
-    if (!direct) {
-      setDraft(true);
-      return;
-    }
-    setDraft(false);
     setLoading(true);
     try {
       const res = await fetch("/api/send", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ fullName, email, message }),
+        body: JSON.stringify(result.data),
       });
-      if (res.status === 503) {
-        setDraft(true);
-        setLoading(false);
+      if (!res.ok || (await res.json()).sent !== true) {
+        setSendFailed(true);
         return;
-      }
-      if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.error || `Request failed (${res.status})`);
       }
       toast({
         title: "Thank you!",
@@ -87,23 +79,18 @@ const ContactForm = () => {
         variant: "default",
         className: cn("top-0 mx-auto flex fixed md:top-4 md:right-4"),
       });
-      setLoading(false);
       setFullName("");
       setEmail("");
       setMessage("");
     } catch {
-      setDraft(true);
-      toast({
-        title: "Error",
-        description: "Something went wrong! Please try again.",
-        className: cn(
-          "top-0 w-full flex justify-center fixed md:max-w-7xl md:top-4 md:right-4",
-        ),
-        variant: "destructive",
-      });
+      setSendFailed(true);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
+
+  if (!direct) return <CopyEmail />;
+
   return (
     <form
       className="min-w-0 mx-auto sm:mt-4"
@@ -159,22 +146,13 @@ const ContactForm = () => {
           <p className="text-sm text-red-500">{errors.message}</p>
         )}
         <p className="text-sm text-muted-foreground">
-          {direct
-            ? "I’ll reply to the email address above."
-            : "Prepare a draft here, then send it in your email app."}
+          I’ll reply to the email address above.
         </p>
       </div>
-      {draft && (
-        <div role="status" className="mb-4 text-sm">
-          Draft ready.{" "}
-          <a
-            className="underline font-bold"
-            href={`mailto:${config.email}?subject=${encodeURIComponent("Portfolio enquiry from " + fullName)}&body=${encodeURIComponent(message + "\n\n" + fullName + "\n" + email)}`}
-          >
-            Open email draft
-          </a>{" "}
-          and send it from your email app.
-        </div>
+      {sendFailed && (
+        <p role="alert" className="mb-4 text-sm">
+          Your message couldn’t be sent. Try again or email me directly at {config.email}.
+        </p>
       )}
       <Button
         disabled={loading}
@@ -188,7 +166,7 @@ const ContactForm = () => {
           </div>
         ) : (
           <div className="flex items-center justify-center">
-            {direct ? "Send Message" : "Prepare Email"}{" "}
+            Send Message
             <ChevronRight className="w-4 h-4 ml-4" />
           </div>
         )}
@@ -199,6 +177,41 @@ const ContactForm = () => {
 };
 
 export default ContactForm;
+
+function CopyEmail() {
+  const [status, setStatus] = React.useState<"idle" | "copied" | "failed">("idle");
+
+  React.useEffect(() => {
+    if (status !== "copied") return;
+    const timer = window.setTimeout(() => setStatus("idle"), 2500);
+    return () => window.clearTimeout(timer);
+  }, [status]);
+
+  async function copyAddress() {
+    try {
+      await navigator.clipboard.writeText(config.email);
+      setStatus("copied");
+    } catch {
+      setStatus("failed");
+    }
+  }
+
+  return (
+    <>
+      <Button type="button" className="w-full gap-2" onClick={copyAddress}>
+        {status === "copied" ? <Check size={16} /> : <Copy size={16} />}
+        <span aria-live="polite">
+          {status === "copied" ? "Email copied" : "Copy email address"}
+        </span>
+      </Button>
+      {status === "failed" && (
+        <p role="status" className="mt-2 text-sm">
+          Select the address above to copy it manually.
+        </p>
+      )}
+    </>
+  );
+}
 
 const LabelInputContainer = ({
   children,

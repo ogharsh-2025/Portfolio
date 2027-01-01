@@ -32,7 +32,7 @@ export async function GET() {
       delivery:
         process.env.RESEND_API_KEY && process.env.RESEND_FROM
           ? "server"
-          : "draft",
+          : "unavailable",
     },
     { headers: { "Cache-Control": "no-store" } },
   );
@@ -59,7 +59,7 @@ export async function POST(req: Request) {
       return Response.json({ error: zodError?.message }, { status: 400 });
 
     if (!process.env.RESEND_API_KEY || !process.env.RESEND_FROM) {
-      return Response.json({ error: "Email draft required" }, { status: 503 });
+      return Response.json({ error: "Email delivery is unavailable" }, { status: 503 });
     }
     const resend = new Resend(process.env.RESEND_API_KEY);
     const { error: resendError } = await resend.emails.send({

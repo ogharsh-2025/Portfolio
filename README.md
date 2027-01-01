@@ -25,7 +25,7 @@ Visit [the local site](http://127.0.0.1:3000). To use another port on macOS, run
 
 ## Contact
 
-The browser validates each entry. The server also validates submissions when direct mail delivery is configured. Without mail credentials it offers a prefilled draft using the visitor's email app. A visitor must send the draft. The site never reports a draft as delivered. The direct email link is also available.
+Visitors can email Harsh directly or copy his address. When both Resend settings are present, the contact form replaces the copy button. The browser and server validate submissions. Failed sends leave the message in the form so visitors can retry.
 
 To enable server delivery, set `RESEND_API_KEY` and `RESEND_FROM` in a local `.env.local` file or the hosting service's private environment settings. Use a sender allowed by the Resend account. The recipient comes from `config.email`. The visitor's address is the reply-to. Restart after changing settings. Keep secrets out of version control.
 
@@ -52,6 +52,6 @@ Keep the MIT notice in LICENSE, the included font and asset notices, and the lic
 
 ## Verification record
 
-The production build completed and TypeScript passed. All 19 automated tests passed. ESLint reported 45 warnings and zero errors, primarily in the existing animation, React hook and image code. The browser run verified the 3D scene, the Python key caption, reduced-motion grid, theme switch, navigation, all five project dialogs, screenshot zoom, mobile drawer, validation and draft fallback, blog article, chat panel, résumé download and game launch. The public résumé omits the phone number. Its remaining content was verified against the supplied PDF. The page made no external HTTP requests in the final isolated browsing check. A source and generated-output scan found the prior author's name only in the required source license.
+The production build completed and TypeScript passed. All 19 automated tests passed. ESLint reported 45 warnings and zero errors, primarily in the existing animation, React hook and image code. The browser run verified the 3D scene, the Python key caption, reduced-motion grid, theme switch, navigation, all five project dialogs, screenshot zoom, mobile drawer, contact validation, blog article, chat panel, résumé download and game launch. The public résumé omits the phone number. Its remaining content was verified against the supplied PDF. The page made no external HTTP requests in the final isolated browsing check. A source and generated-output scan found the prior author's name only in the required source license.
 
 The four demo URLs responded to HTTP requests. Their complete app workflows and authenticated social accounts were outside the local checks. No email was sent. These checks cover the local build.
