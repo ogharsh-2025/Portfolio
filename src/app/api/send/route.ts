@@ -39,8 +39,13 @@ function mailSettings() {
 }
 
 export async function GET() {
+  // Web3Forms free submissions go directly from the browser. Only its public
+  // form ID belongs in this response. Resend credentials stay on the server.
+  const key = z.string().uuid().safeParse(process.env.WEB3FORMS_ACCESS_KEY?.trim());
   return Response.json(
-    { delivery: mailSettings() ? "server" : "unavailable" },
+    key.success
+      ? { delivery: "web3forms", accessKey: key.data }
+      : { delivery: mailSettings() ? "server" : "unavailable" },
     { headers: { "Cache-Control": "no-store" } },
   );
 }

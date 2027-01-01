@@ -26,6 +26,11 @@ const formSchema = z.object({
 
 type FieldErrors = Partial<Record<keyof z.infer<typeof formSchema>, string>>;
 
+type Delivery =
+  | { delivery: "web3forms"; accessKey: string }
+  | { delivery: "server" }
+  | { delivery: "unavailable" };
+
 const ContactForm = () => {
   const [fullName, setFullName] = React.useState("");
   const [email, setEmail] = React.useState("");
@@ -36,20 +41,23 @@ const ContactForm = () => {
   const { toast } = useToast();
   const [sendFailed, setSendFailed] = React.useState(false);
 
-  const [direct, setDirect] = React.useState<boolean | null>(null);
+  const [settings, setSettings] = React.useState<Delivery | null>(null);
+  const direct = settings && settings.delivery !== "unavailable";
   React.useEffect(() => {
     const ctrl = new AbortController();
     fetch("/api/send", { signal: ctrl.signal, cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
-      .then((data) => setDirect(data?.delivery === "server"))
+      .then((data) => setSettings(data ?? { delivery: "unavailable" }))
       .catch(() => {
-        if (!ctrl.signal.aborted) setDirect(false);
+        if (!ctrl.signal.aborted) setSettings({ delivery: "unavailable" });
       });
     return () => ctrl.abort();
   }, []);
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!direct || loading) return;
+    const botcheck = new FormData(e.currentTarget).has("botcheck");
+    if (botcheck) return;
     setSendFailed(false);
     setErrors({});
 
@@ -66,12 +74,25 @@ const ContactForm = () => {
 
     setLoading(true);
     try {
-      const res = await fetch("/api/send", {
+      const web = settings.delivery === "web3forms";
+      const body = web
+        ? {
+            access_key: settings.accessKey,
+            subject: "Portfolio enquiry for Harsh Awasthi",
+            name: result.data.fullName,
+            email: result.data.email,
+            message: result.data.message,
+            botcheck,
+          }
+        : result.data;
+      const res = await fetch(web ? "https://api.web3forms.com/submit" : "/api/send", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(result.data),
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(15000),
       });
-      if (!res.ok || (await res.json()).sent !== true) {
+      const response = await res.json();
+      if (!res.ok || (web ? response?.success : response?.sent) !== true) {
         setSendFailed(true);
         return;
       }
@@ -98,6 +119,7 @@ const ContactForm = () => {
       aria-busy={loading || direct === null}
       aria-describedby="contact-status"
     >
+      <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} aria-hidden="true" autoComplete="off" />
       <div className="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-2 mb-4">
         <LabelInputContainer>
           <Label htmlFor="fullname">Full name</Label>
@@ -156,7 +178,9 @@ const ContactForm = () => {
           {direct === null
             ? "Checking availability…"
             : direct
-              ? "I’ll reply to the email address you enter."
+              ? settings.delivery === "web3forms"
+                ? "Web3Forms forwards your name, email and message to my inbox."
+                : "I’ll reply to the email address you enter."
               : "The form is currently unavailable. Please email me directly using the link above."}
         </p>
       </div>

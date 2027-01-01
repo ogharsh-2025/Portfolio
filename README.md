@@ -25,13 +25,15 @@ Visit [the local site](http://127.0.0.1:3000). To use another port on macOS, run
 
 ## Contact
 
-The contact section shows an email link and a message form. When Resend is unavailable, the fields and Send Message button are disabled and the email link remains active. The browser and server validate submissions. Failed sends leave the message in the form so visitors can retry.
+For free delivery without a custom domain, create a [Web3Forms form](https://web3forms.com/) using the inbox that should receive messages. Verify the inbox and set `WEB3FORMS_ACCESS_KEY` to its public form Access Key in Vercel Production or locally in `.env.local`. Redeploy or restart after a change. Never use a private token in this setting.
 
-To enable server delivery, set `RESEND_API_KEY` and `RESEND_FROM` in a local `.env.local` file or the hosting service's private environment settings. For production, use a sender on a verified Resend domain. Use the shared resend.dev sender only for local tests. The recipient comes from `config.email`. The visitor's address is the reply-to. Restart after changing settings. Keep secrets out of version control.
+The browser sends the visitor’s name, email and message to [Web3Forms](https://docs.web3forms.com/getting-started/api-reference). The form ID selects the recipient independently of the visible email link in `config.email`. The email field sets Reply-To. A failed submission keeps the visitor’s text for retry. The form clears only after the provider confirms success.
+
+If the public form ID is absent, the site can use Resend instead. Set both `RESEND_API_KEY` and `RESEND_FROM` privately on the server with a verified production sender. Resend uses `config.email` as the recipient. When neither service is configured, visitors can still use the direct email link.
 
 ## Hosting without a purchased domain
 
-On Vercel, import the repository as Next.js with Fluid compute. The browser connects to `api/realtime.mjs` over WebSocket. Sessions, chat, scores and rooms are scoped to a single function instance and may reset on reconnect. A shared store is required to coordinate multiple instances. For direct email delivery, add the two private Resend settings described above.
+On Vercel, import the repository as Next.js with Fluid compute. The browser connects to `api/realtime.mjs` over WebSocket. Sessions, chat, scores and rooms are scoped to a single function instance and may reset on reconnect. A shared store is required to coordinate multiple instances.
 
 For local-style hosting, the included `render.yaml` describes a single free Node web service on Render. When ready to publish, use the project root as the service root and the included Blueprint or its equivalent build and start commands. Render assigns an onrender.com subdomain. The app uses `RENDER_EXTERNAL_URL` when supplied, or `NEXT_PUBLIC_SITE_URL` for another public origin. Rebuild with the correct public origin to enable indexing, canonical URLs and the sitemap.
 
