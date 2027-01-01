@@ -1,4 +1,5 @@
 import { EXPERIENCE, SKILLS } from "@/data/constants";
+import { OrganizationLogo } from "../organization-logo";
 import { SectionHeader } from "./section-header";
 import { Badge } from "../ui/badge";
 import { cn } from "@/lib/utils";
@@ -13,15 +14,15 @@ const ExperienceSection = () => {
       id="experience"
       className="flex flex-col items-center justify-center min-h-[120vh] py-20"
     >
-      <div className="w-full max-w-4xl px-4 md:px-8 mx-auto">
+      <div className="w-full max-w-4xl px-4 mx-auto">
         <SectionHeader
           id="experience"
           title="Experience"
-          desc="Internships in AI and data analytics."
-          className="static mb-12 md:mb-20 mt-0"
+          desc="AI and data analytics internships, technology leadership and campus events."
+          className="static mb-12 mt-0 [&_h2]:text-[min(7vw,4rem)] [&_p]:mt-3"
         />
 
-        <div className="flex flex-col gap-8 md:gap-12 relative">
+        <div className="flex flex-col gap-5 md:gap-7 relative">
           {/* Connector Line - simplified to a subtle border */}
           <div className="absolute left-8 md:left-1/2 top-4 bottom-4 w-px bg-border hidden md:block -translate-x-1/2" />
 
@@ -64,20 +65,18 @@ const ExperienceCard = ({
           "shadow-sm hover:shadow-md",
         )}
       >
-        <CardHeader className="pb-3">
-          <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
-            <div className="space-y-1">
-              <CardTitle className="text-xl font-bold tracking-tight">
+        <CardHeader className={cn("p-5 sm:p-6", experience.description.length > 0 && "pb-3 sm:pb-3")}>
+          <div className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 md:grid-cols-[auto_1fr_auto]">
+            <OrganizationLogo logo={experience.logo} className="row-span-2 size-14 sm:size-16" />
+            <div className="space-y-1 self-center md:row-span-2">
+              <CardTitle className="text-lg font-bold leading-snug tracking-tight sm:text-xl">
                 {experience.title}
               </CardTitle>
-              <div className="text-base font-medium text-muted-foreground">
+              <p className="text-sm text-muted-foreground sm:text-base">
                 {experience.company}
-              </div>
+              </p>
             </div>
-            <ol className="relative flex flex-col gap-2.5 md:items-end">
-              {experience.periods.length > 1 && (
-                <span className="absolute left-[3.5px] md:left-auto md:right-[3.5px] top-2 bottom-2 w-px bg-border" />
-              )}
+            <ol className="col-start-2 flex flex-col gap-2.5 md:col-start-3 md:items-end md:pt-1.5">
               {experience.periods.map((p, i) => {
                 const active = p.end === "Present";
                 return (
@@ -110,8 +109,8 @@ const ExperienceCard = ({
           </div>
         </CardHeader>
         {experience.description.length > 0 && (
-          <CardContent className="space-y-6">
-            <ul className="list-disc list-outside ml-4 space-y-2 text-base text-muted-foreground leading-relaxed">
+          <CardContent className="space-y-4 px-5 pb-5 sm:px-6 sm:pb-6 md:pl-[6.5rem]">
+            <ul className="space-y-2 text-sm text-muted-foreground leading-relaxed sm:text-base">
               {experience.description.map((point, i) => (
                 <li key={i}>{point}</li>
               ))}

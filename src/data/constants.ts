@@ -53,15 +53,28 @@ export const EXPERIENCE = [
   {
     id: 1,
     title: "Intern",
-    company: "HCL",
+    company: "HCLTech",
+    logo: "hcltech",
     periods: [{ start: "", end: "Present" }],
     description: [],
     skills: [],
   },
   {
+    id: 4,
+    title: "Tech Lead",
+    company: "Abhikalp · BBDNIIT, Lucknow",
+    logo: "abhikalp",
+    periods: [{ start: "May 2026", end: "May 2027" }],
+    description: [
+      "I lead technical work at Abhikalp, building practical skills in both technology and management.",
+    ],
+    skills: ["Technical Leadership", "Management"],
+  },
+  {
     id: 2,
     title: "Summer Intern, AI & Data Science",
     company: "GRASTech · Lucknow",
+    logo: "grastech",
     periods: [{ start: "May 2026", end: "Aug 2026" }],
     description: [
       "Applied machine learning and data analysis to practical projects using Python, Pandas, NumPy and Scikit-learn.",
@@ -69,9 +82,21 @@ export const EXPERIENCE = [
     skills: ["python", "pandas", "numpy", "scikitlearn"],
   },
   {
+    id: 5,
+    title: "Event Head",
+    company: "GeeksforGeeks Student Chapter · BBDNIIT, Lucknow",
+    logo: "geeksforgeeks",
+    periods: [{ start: "May 2025", end: "May 2026" }],
+    description: [
+      "I planned and ran chapter events, gaining hands-on experience managing both events and the team.",
+    ],
+    skills: ["Event Management", "Team Management"],
+  },
+  {
     id: 3,
     title: "Data Analytics Virtual Intern",
     company: "Deloitte · Remote",
+    logo: "deloitte",
     periods: [{ start: "May 2025", end: "Sep 2025" }],
     description: [
       "Analysed business data for patterns and presented findings to support decisions as part of a virtual programme.",
